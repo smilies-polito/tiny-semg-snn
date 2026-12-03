@@ -1,0 +1,2 @@
+# With the bipolar dendrites over the electrode rings of the dataset YAML (the GrabMyo default; off on DB6).
+network: {dendrites: true}

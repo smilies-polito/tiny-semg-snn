@@ -1,0 +1,2 @@
+# Two resonator bands (30, 120 Hz) instead of three.
+network: {bands_hz: [30, 120]}

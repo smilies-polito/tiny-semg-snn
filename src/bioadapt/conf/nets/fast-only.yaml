@@ -1,0 +1,2 @@
+# The fast (10 ms) cascade stage only.
+network: {taus_ms: [10]}

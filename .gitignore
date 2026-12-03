@@ -1,0 +1,15 @@
+# Python / env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Trained nets and scores, data
+/runs/
+*.pt
+datasets/
+
+# Secrets
+.env
+.netrc

@@ -1,0 +1,57 @@
+# GrabMyo (PhysioNet v1.1.0): every label-table row is its own 5 s recording. Every key a command reads lives here;
+# an override of a missing key is an error. A network preset (conf/nets/<name>.yaml) is merged over this file.
+dataset:
+  name: grabmyo
+  sampling_rate: 1000  # selects prepared/r1000
+  n_subjects: 43  # subject ids are 1..43
+  recording_per_row: true
+  channel_group: forearm  # the 16 forearm electrodes, as LibEMG's cross-day benchmark
+  rings: [[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]]  # F1-F8 and F9-F16 around the arm
+  # Tuning Subjects: their days 8 and 29 choose the recalibration's settings and are never reported. Drawn once with
+  #   sorted(np.random.default_rng(0).choice(np.arange(1, 31), 5, replace=False))
+  tuning_subjects: [8, 10, 15, 18, 23]
+  protocol:
+    source_sessions: [1]  # day 1
+    validation_reps: [7]
+    target_sessions: [2, 3]  # days 8 and 29
+    tune_session: null  # GrabMyo tunes on its Tuning Subjects instead
+    evaluation_reps: [4, 5, 6, 7]
+    ks: [1, 2, 3]  # k = 4 would overlap the scored trials
+    never_target_sessions: {}
+subject: null  # the one subject of a Run
+seed: 0
+device: cpu  # cpu, cuda, cuda:1; a cuda request fails if CUDA is unavailable
+data_root: null  # null = $DATA_ROOT, else <repo>/../datasets
+runs_dir: runs  # trained nets and scores: <runs_dir>/<dataset>/<net>/seed<seed>/subject<subject>/
+net: ours  # the network: a preset in conf/nets/ merged over the network block below
+warm_ms: 1000  # signal fed before each scored stretch and not scored (GrabMyo rows are their own recordings)
+network:  # the paper's network ("ours")
+  dendrites: true  # bipolar dendrites: the electrodes share one reference
+  broadband: false
+  bands_hz: [30, 120, 250]
+  band_tau_ms: 10.0
+  taus_ms: [10, 400]
+  hidden: 64
+  mem_decay: 0.9
+  readout_decay: 0.95
+  delta_rel: 0.2
+training:
+  epochs: 60
+  lr: 5.0e-3
+  cosine: true
+  chunk_ms: 1000
+  burn_ms: 300
+  batch: 16
+  channel_jitter: 0.0
+  max_chunks: 0
+recalibration:  # the one-read fit (recalibrate.py); ridge strengths: conf/picks.json, per skip.stages (tune.py)
+  skip:  # the event skip path
+    log: true  # events on the log level of each stage (the paper); false: on the level itself
+    step: 0.1  # the send-on-delta step: in log units with log; without, x the network's own step (e.g. 0.25)
+    stages: slow  # the stages it reads: slow (the last cascade stage of every input, the paper) or all
+    analogue: false  # true: the stage levels themselves at every step, no events (step unused)
+  floor: 0.01  # analogue with log: each stage's log floor, this x its mean on the source sessions' first k repetitions
+  name: null  # null: scores go to recal.json; a name: to recal-<name>.json (keeps an ablation apart)
+  tune_ridge: [0.03, 0.1, 0.3]  # the grid tune.py searches (refit ridge x skip ridge), at k = tune_k
+  tune_skip: [0.01, 0.03, 0.1, 0.3]
+  tune_k: 3

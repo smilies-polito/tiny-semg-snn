@@ -1,0 +1,2 @@
+# Without the bipolar dendrites (on by default on GrabMyo).
+network: {dendrites: false}

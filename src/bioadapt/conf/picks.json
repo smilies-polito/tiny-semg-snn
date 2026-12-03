@@ -1,0 +1,22 @@
+{
+  "db6": {
+    "slow": {
+      "ridge": 0.03,
+      "skip": 0.01
+    },
+    "all": {
+      "ridge": 0.1,
+      "skip": 0.01
+    }
+  },
+  "grabmyo": {
+    "slow": {
+      "ridge": 0.3,
+      "skip": 0.03
+    },
+    "all": {
+      "ridge": 0.1,
+      "skip": 0.03
+    }
+  }
+}

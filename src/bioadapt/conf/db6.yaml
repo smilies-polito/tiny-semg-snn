@@ -1,0 +1,57 @@
+# Ninapro DB6: a session is one continuous recording. Every key a command reads lives here; an override of a
+# missing key is an error. A network preset (conf/nets/<name>.yaml) is merged over this file.
+dataset:
+  name: db6
+  sampling_rate: 1000  # selects prepared/r1000
+  n_subjects: 10  # subject ids are 1..10
+  recording_per_row: false
+  channel_group: all  # the 14 electrodes
+  rings: [[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13]]  # electrodes in order around the arm (network.dendrites)
+  tuning_subjects: []  # DB6 tunes on session 6 of every subject instead
+  # Sessions are numbered (day - 1) * 2 + time of day (data/db6.py): 1-5 from day 1 morning to day 3 morning, 6-10 after.
+  protocol:
+    source_sessions: [1, 2, 3, 4, 5]
+    validation_reps: [11, 12]  # held out of every source session
+    target_sessions: [6, 7, 8, 9, 10]
+    tune_session: 6  # chooses the recalibration's settings (tune); 7-10 are reported
+    evaluation_reps: [5, 6, 7, 8, 9, 10, 11, 12]  # scored in every target session, whatever k
+    ks: [1, 2, 3, 4]  # calibration repetitions per gesture
+    # Subject 2's session 4 (S2_D2_T2) has rest and one grasp only: it may train but is never a target session.
+    never_target_sessions: {2: [4]}
+subject: null  # the one subject of a Run
+seed: 0
+device: cpu  # cpu, cuda, cuda:1; a cuda request fails if CUDA is unavailable
+data_root: null  # null = $DATA_ROOT, else <repo>/../datasets
+runs_dir: runs  # trained nets and scores: <runs_dir>/<dataset>/<net>/seed<seed>/subject<subject>/
+net: ours  # the network: a preset in conf/nets/ merged over the network block below
+warm_ms: 1000  # signal fed before each scored stretch and not scored
+network:  # the paper's network ("ours")
+  dendrites: false  # bipolar dendrites (GrabMyo); DB6 is recorded bipolar already
+  broadband: false  # the rectified channel is not an encoder input, only its bands
+  bands_hz: [30, 120, 250]  # starting resonator centres, trained
+  band_tau_ms: 10.0  # starting resonator damping, trained
+  taus_ms: [10, 400]  # the cascade's stages
+  hidden: 64  # LIF neurons
+  mem_decay: 0.9
+  readout_decay: 0.95  # starting decay of the readout membranes, trained per class
+  delta_rel: 0.2  # send-on-delta step in units of each stage's spread on training crops
+training:  # Adam; the best validation epoch is kept
+  epochs: 20
+  lr: 5.0e-3
+  cosine: true
+  chunk_ms: 1000  # length of a random training crop (1 kHz: ms = samples)
+  burn_ms: 300  # first steps of each crop left out of the loss
+  batch: 16
+  channel_jitter: 0.2  # each channel of each crop times exp(U(-a, a)); 0 = off
+  max_chunks: 0  # cap on crops per epoch, for smoke tests (0 = no cap)
+recalibration:  # the one-read fit (recalibrate.py); ridge strengths: conf/picks.json, per skip.stages (tune.py)
+  skip:  # the event skip path
+    log: true  # events on the log level of each stage (the paper); false: on the level itself
+    step: 0.1  # the send-on-delta step: in log units with log; without, x the network's own step (e.g. 0.25)
+    stages: slow  # the stages it reads: slow (the last cascade stage of every input, the paper) or all
+    analogue: false  # true: the stage levels themselves at every step, no events (step unused)
+  floor: 0.01  # analogue with log: each stage's log floor, this x its mean on the source sessions' first k repetitions
+  name: null  # null: scores go to recal.json; a name: to recal-<name>.json (keeps an ablation apart)
+  tune_ridge: [0.03, 0.1, 0.3]  # the grid tune.py searches (refit ridge x skip ridge), at k = tune_k
+  tune_skip: [0.01, 0.03, 0.1, 0.3]
+  tune_k: 3
