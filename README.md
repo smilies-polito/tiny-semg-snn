@@ -1,6 +1,6 @@
 # tiny-semg-snn
 
-Code for the paper *Tiny Spiking Network for Adaptive EMG Gesture Recognition*.
+Code for the paper [*Tiny Spiking Network for Adaptive sEMG Gesture Recognition*](https://arxiv.org/abs/2612.03573) (arXiv:2612.03573).
 
 A small spiking network reads sEMG as one continuous signal and makes a decision every 10 ms. Its encoder has resonator bands, a two-stage leaky cascade and send-on-delta events; 64 LIF neurons and a leaky readout follow. On a new session the network stays frozen and is recalibrated forward only, in one read of a few labelled repetitions per gesture: the readout is refitted and an event skip path from the encoder's slow stages to the readout is added, both solved from running sums. Datasets: Ninapro DB6 and GrabMyo, cross-session.
 
@@ -77,6 +77,20 @@ A Run is one network, one subject and one seed: `runs/<dataset>/<net>/seed<seed>
 - `summarize` prints, from all of these, the means over sessions and seeds per subject and then over subjects, and every comparison as mean ± standard error over subjects, subjects above / all and the Wilcoxon signed-rank p.
 
 Accuracy counts every 10 ms decision of the scored repetitions, rest and transitions included.
+
+## Citation
+
+```bibtex
+@misc{caviglia2026tinyspikingnetworkadaptive,
+  title         = {Tiny Spiking Network for Adaptive sEMG Gesture Recognition},
+  author        = {Alessio Caviglia and Filippo Marostica and Alessandro Savino and Stefano Di Carlo},
+  year          = {2026},
+  eprint        = {2612.03573},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.NE},
+  url           = {https://arxiv.org/abs/2612.03573}
+}
+```
 
 ## License
 
