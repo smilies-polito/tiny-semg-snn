@@ -1,5 +1,6 @@
 """The LDA baseline: retrained on each target session's first k repetitions only, scored on the same Evaluation
-Set and decision points (every 10 ms) as the network. Writes <runs_dir>/<dataset>/lda/subject<s>.json.
+Set as the network with a decision every 10 ms (on GrabMyo, where every trial is its own recording, from the first
+full 200 ms window of each trial). Writes <runs_dir>/<dataset>/lda/subject<s>.json.
 
 Features: the four time-domain features of Hudgins et al. on every channel (mean absolute value, waveform length,
 zero crossings, slope sign changes) over 200 ms windows ending at the decision point, on the prepared 1 kHz recording

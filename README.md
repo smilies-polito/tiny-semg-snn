@@ -74,7 +74,7 @@ A Run is one network, one subject and one seed: `runs/<dataset>/<net>/seed<seed>
 - `train` writes `config.yaml` (the full configuration), `model.pt`, `curves.csv` (per epoch) and `scores.json` (on the held-out repetitions of the training sessions).
 - `score` prints every session's accuracy and writes `recal.json` (or `recal-<name>.json`): one row per session, `k` and `part`, where `part` is `none` (no recalibration), `refit` (the readout refit alone) or `both` (refit and skip path, the method), with `accuracy`, `balanced_accuracy` and `macro_f1`. `role` is `report`, or `tune` for the sessions that choose the ridge strengths. `predictions.parquet` holds every decision without recalibration and with it at k = 3.
 - `lda` writes `runs/<dataset>/lda/`.
-- `summarize` prints, from all of these, the means over sessions and seeds per subject and then over subjects, and every comparison as mean ± standard error over subjects, subjects above / all and the Wilcoxon signed-rank p.
+- `summarize` prints, from all of these, the means over sessions and seeds per subject and then over subjects, and every comparison as mean ± standard error over subjects, subjects above / all and the Wilcoxon signed-rank p. Its per-class accuracies pool the decisions of every seed; the paper's per-class figures (Fig. 4b and the text around it) use seed 0, so they can differ by about one point.
 
 Accuracy counts every 10 ms decision of the scored repetitions, rest and transitions included.
 

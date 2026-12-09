@@ -1,7 +1,7 @@
 [project]
 name = "bioadapt"
 version = "0.1.0"
-description = "Tiny spiking network for adaptive EMG gesture recognition: one-read recalibration of a window-free spiking sEMG decoder"
+description = "Tiny spiking network for adaptive sEMG gesture recognition: one-read recalibration of a window-free spiking sEMG decoder"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = [
